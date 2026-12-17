@@ -2,16 +2,39 @@
     'sidebar' => false,
 ])
 
-@if($sidebar)
-    <flux:sidebar.brand :name="config('app.name', 'Laravel')" {{ $attributes }}>
-        <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md bg-accent-content text-accent-foreground">
-            <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
+@php
+    $appName = trim((string) config('app.name', 'Laravel'));
+    $parts = preg_split('/\s+/', $appName, -1, PREG_SPLIT_NO_EMPTY);
+    $lastWord = count($parts) > 1 ? array_pop($parts) : null;
+    $prefix = implode(' ', $parts);
+@endphp
+
+@if ($sidebar)
+    <flux:sidebar.brand {{ $attributes->class('group') }}>
+        <x-slot name="logo">
+            <x-app-logo-icon class="size-5.5 group-hover:text-accent-content" />
+        </x-slot>
+        <x-slot name="name">
+            @if ($lastWord)
+                <span class="font-normal text-lg! group-hover:text-accent-content">{{ $prefix }}</span> <span
+                    class="font-bold text-lg! group-hover:text-accent-content">{{ $lastWord }}</span>
+            @else
+                <span class="font-bold text-lg!">{{ $prefix }}</span>
+            @endif
         </x-slot>
     </flux:sidebar.brand>
 @else
-    <flux:brand :name="config('app.name', 'Laravel')" {{ $attributes }}>
-        <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md bg-accent-content text-accent-foreground">
-            <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
+    <flux:brand {{ $attributes->class('group') }}>
+        <x-slot name="logo">
+            <x-app-logo-icon class="size-5.5 fill-current group-hover:text-accent-content" />
+        </x-slot>
+        <x-slot name="name">
+            @if ($lastWord)
+                <span class="font-normal text-lg! group-hover:text-accent-content">{{ $prefix }}</span> <span
+                    class="font-bold text-lg! group-hover:text-accent-content">{{ $lastWord }}</span>
+            @else
+                <span class="font-bold text-lg! group-hover:text-accent-content">{{ $prefix }}</span>
+            @endif
         </x-slot>
     </flux:brand>
 @endif
